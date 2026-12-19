@@ -2,6 +2,8 @@
 
 import pytest
 
+from calculator.exceptions import CalculationOverflowError, MathDomainError
+
 from calculator.operators import OPERATORS
 
 
@@ -52,3 +54,25 @@ def test_binary_operator(symbol, a, b, expected):
 ])
 def test_binary_operator_precedence(symbol, precedence):
     assert OPERATORS[symbol].precedence == precedence
+
+
+@pytest.mark.parametrize("n, expected", [
+    (0, 1), (1, 1), (3, 6), (5, 120), (3.0, 6),
+])
+def test_factorial(n, expected):
+    assert OPERATORS["!"].function(n) == expected
+
+
+@pytest.mark.parametrize("n", [-3, 2.5])
+def test_factorial_domain_error(n):
+    with pytest.raises(MathDomainError):
+        OPERATORS["!"].function(n)
+
+
+def test_factorial_overflow():
+    with pytest.raises(CalculationOverflowError):
+        OPERATORS["!"].function(171)
+
+
+def test_tilde_negates():
+    assert OPERATORS["~"].function(3) == -3

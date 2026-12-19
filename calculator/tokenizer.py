@@ -26,6 +26,18 @@ def _minus_key(tokens: list[Token]) -> str:
     return "s-"
 
 
+def _check_prefix_chain(tokens: list[Token], key: str, index: int) -> None:
+    """Reject an operator that may not follow a prefix operator."""
+    if OPERATORS[key].can_follow_prefix or not tokens:
+        return
+    last = tokens[-1]
+    if (last.type is TokenType.OPERATOR
+            and OPERATORS[last.value].fixity is Fixity.PREFIX):
+        raise CalculatorSyntaxError(
+            f"Operator at position {index} cannot follow a prefix operator"
+        )
+
+
 def _read_number(expression: str, start: int) -> tuple[Token, int]:
     """Read a numeric literal from `start` and return (Token, next_index)."""
     index = start
@@ -71,6 +83,7 @@ def tokenize(expression: str) -> list[Token]:
 
         if char in OPERATORS:
             key = _minus_key(tokens) if char == "-" else char
+            _check_prefix_chain(tokens, key, index)
             tokens.append(Token(TokenType.OPERATOR, key, index))
             index += 1
             continue

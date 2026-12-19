@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
+from calculator.exceptions import CalculationOverflowError, MathDomainError
 
 
 class Fixity(Enum):
@@ -28,6 +29,22 @@ class Operator:
     fixity: Fixity
     function: Callable[..., float]
     associativity: Associativity = Associativity.LEFT
+    can_follow_prefix: bool = True
+
+
+_MAX_FACTORIAL = 170
+
+
+def _factorial(n: float) -> float:
+    """Return n! for a non-negative integer n."""
+    if n < 0 or n != int(n):
+        raise MathDomainError(f"Factorial is undefined for {n}")
+    if n > _MAX_FACTORIAL:
+        raise CalculationOverflowError(f"Factorial of {n} is too large")
+    result = 1
+    for k in range(2, int(n) + 1):
+        result *= k
+    return float(result)
 
 
 OPERATORS = {
@@ -40,6 +57,8 @@ OPERATORS = {
     "$": Operator(5, Fixity.BINARY, max),
     "&": Operator(5, Fixity.BINARY, min),
     "@": Operator(5, Fixity.BINARY, lambda a, b: (a + b) / 2),
+    "~": Operator(6, Fixity.PREFIX, lambda a: -a, can_follow_prefix=False),
+    "!": Operator(6, Fixity.POSTFIX, _factorial),
     # Internal keys produced by the tokenizer; never typed by the user.
     "u-": Operator(1, Fixity.PREFIX, lambda a: -a),
     "s-": Operator(7, Fixity.PREFIX, lambda a: -a),

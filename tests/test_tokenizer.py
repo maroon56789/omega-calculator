@@ -3,7 +3,9 @@
 import pytest
 
 from calculator.exceptions import CalculatorSyntaxError
+
 from calculator.tokenizer import tokenize
+
 from calculator.tokens import Token, TokenType
 
 
@@ -69,6 +71,9 @@ def test_binary_operators_are_recognized(symbol):
     "[3]",      # only round parentheses are allowed
     "2\u00b2",  # Unicode superscript two is not a digit
     "2\n3",     # only spaces and tabs count as whitespace
+    "~~3",      # tilde cannot follow tilde
+    "-~3",      # tilde cannot follow unary minus
+    "2*-~3",    # tilde cannot follow sign minus
 ])
 def test_invalid_input_raises_syntax_error(expression):
     with pytest.raises(CalculatorSyntaxError):
@@ -91,6 +96,9 @@ def _operator_keys(expression):
     ("2+-2", ["+", "s-"]),
     ("2*-(3+4)", ["*", "s-", "+"]),
     ("(3+4)-2", ["+", "-"]),
+    ("~-3", ["~", "s-"]),
+    ("3!-1", ["!", "-"]),
+    ("~(3+4)", ["~", "+"]),
 ])
 def test_minus_classification(expression, expected):
     assert _operator_keys(expression) == expected
