@@ -73,3 +73,24 @@ def test_binary_operators_are_recognized(symbol):
 def test_invalid_input_raises_syntax_error(expression):
     with pytest.raises(CalculatorSyntaxError):
         tokenize(expression)
+
+
+def _operator_keys(expression):
+    return [token.value for token in tokenize(expression)
+            if token.type is TokenType.OPERATOR]
+
+
+@pytest.mark.parametrize("expression, expected", [
+    ("-2", ["u-"]),
+    ("--2^2", ["u-", "u-", "^"]),
+    ("(-2)", ["u-"]),
+    ("-5-3*5", ["u-", "-", "*"]),
+    ("2-3", ["-"]),
+    ("2--3", ["-", "s-"]),
+    ("2---3", ["-", "s-", "s-"]),
+    ("2+-2", ["+", "s-"]),
+    ("2*-(3+4)", ["*", "s-", "+"]),
+    ("(3+4)-2", ["+", "-"]),
+])
+def test_minus_classification(expression, expected):
+    assert _operator_keys(expression) == expected

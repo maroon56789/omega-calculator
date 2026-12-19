@@ -1,11 +1,29 @@
 """Lexical analyzer (tokenizer) for mathematical expressions."""
 
 from calculator.exceptions import CalculatorSyntaxError
-from calculator.operators import OPERATORS
+from calculator.operators import OPERATORS, Fixity
 from calculator.tokens import Token, TokenType
 
 _DIGITS = "0123456789"
 _WHITESPACE = " \t"
+_PARENTHESES = {
+    "(": TokenType.LPAREN,
+    ")": TokenType.RPAREN,
+}
+
+
+def _minus_key(tokens: list[Token]) -> str:
+    """Return the registry key for a '-' based on the preceding token."""
+    if not tokens:
+        return "u-"
+    last = tokens[-1]
+    if last.type in (TokenType.NUMBER, TokenType.RPAREN):
+        return "-"
+    if last.type is TokenType.LPAREN or last.value == "u-":
+        return "u-"
+    if OPERATORS[last.value].fixity is Fixity.POSTFIX:
+        return "-"
+    return "s-"
 
 
 def _read_number(expression: str, start: int) -> tuple[Token, int]:
@@ -19,7 +37,10 @@ def _read_number(expression: str, start: int) -> tuple[Token, int]:
     if index < length and expression[index] == ".":
         index += 1
         if index >= length or expression[index] not in _DIGITS:
-            raise CalculatorSyntaxError(f"Invalid number at position {start}")
+            text = expression[start:index]
+            raise CalculatorSyntaxError(
+                f"Invalid number {text!r} at position {start}"
+            )
         while index < length and expression[index] in _DIGITS:
             index += 1
 
@@ -43,18 +64,14 @@ def tokenize(expression: str) -> list[Token]:
             tokens.append(token)
             continue
 
-        if char == "(":
-            tokens.append(Token(TokenType.LPAREN, char, index))
-            index += 1
-            continue
-
-        if char == ")":
-            tokens.append(Token(TokenType.RPAREN, char, index))
+        if char in _PARENTHESES:
+            tokens.append(Token(_PARENTHESES[char], char, index))
             index += 1
             continue
 
         if char in OPERATORS:
-            tokens.append(Token(TokenType.OPERATOR, char, index))
+            key = _minus_key(tokens) if char == "-" else char
+            tokens.append(Token(TokenType.OPERATOR, key, index))
             index += 1
             continue
 
