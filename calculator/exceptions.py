@@ -19,3 +19,7 @@ class MathDomainError(CalculationError):
 
 class CalculationOverflowError(CalculationError):
     """Raised when a result is too large to represent."""
+
+
+class DivisionByZeroError(CalculationError):
+    """Raised when dividing (or taking modulo) by zero."""
