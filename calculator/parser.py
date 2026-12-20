@@ -79,7 +79,10 @@ class Parser:
         """Parse a number, a parenthesized expression or a prefix operator."""
         token = self._advance()
         if token.type is TokenType.NUMBER:
-            return float(token.value)
+            value = float(token.value)
+            if value == _INFINITY:
+                raise CalculationOverflowError("Number is too large")
+            return value
         if token.type is TokenType.LPAREN:
             value = self._parse_expression(0)
             self._expect(TokenType.RPAREN)
