@@ -1,5 +1,4 @@
 """Precedence-climbing parser that evaluates a list of tokens."""
-import operator
 
 from calculator.exceptions import (
     CalculationOverflowError,
@@ -72,8 +71,6 @@ class Parser:
                 continue
             break
         return left
-
-
 
     def _parse_operand(self) -> float:
         """Parse a number, a parenthesized expression or a prefix operator."""
