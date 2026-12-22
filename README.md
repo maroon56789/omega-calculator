@@ -22,6 +22,36 @@ python main.py
 ```
 Type an expression and press Enter. Type `exit` or `quit` (or press Ctrl+C) to leave.
 
+## Operators
+A higher precedence is evaluated first. Operators with equal precedence are evaluated from left to right.
+
+| Operator | Meaning | Precedence | Example | Result |
+|:--------:|---------|:----------:|---------|-------:|
+| `+` | Addition | 1 | `2+3` | 5 |
+| `-` | Subtraction | 1 | `7-2` | 5 |
+| `-` | Unary minus, at the start of an expression | 1 | `-2^2` | -4 |
+| `*` | Multiplication | 2 | `3*4` | 12 |
+| `/` | Division | 2 | `8/2` | 4 |
+| `^` | Power | 3 | `2^3` | 8 |
+| `%` | Modulo (remainder) | 4 | `8%3` | 2 |
+| `$` | Maximum of two numbers | 5 | `7$2` | 7 |
+| `&` | Minimum of two numbers | 5 | `7&2` | 2 |
+| `@` | Average of two numbers | 5 | `4@2` | 3 |
+| `~` | Negation, written before the number | 6 | `~3` | -3 |
+| `!` | Factorial, written after the number | 6 | `3!` | 6 |
+| `#` | Digit sum, written after the number | 6 | `123#` | 6 |
+| `-` | Sign minus, right after another operator | 7 | `2*-3` | -6 |
+
+Use parentheses to change the order of evaluation. Spaces and tabs are ignored.
+
+| Expression | Result |
+|------------|-------:|
+| `2+3*4` | 14 |
+| `(2+3)*4` | 20 |
+| `2^3^2` | 64 |
+| `3!@7` | 6.5 |
+| `(100+23)#` | 6 |
+
 ## Running Tests and Lint
 ```bash
 python -m pytest
