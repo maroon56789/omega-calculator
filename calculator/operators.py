@@ -3,7 +3,9 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
+
 from calculator.exceptions import CalculationOverflowError, MathDomainError
+from calculator.formatting import to_decimal_string
 
 
 class Fixity(Enum):
@@ -47,6 +49,16 @@ def _factorial(n: float) -> float:
     return float(result)
 
 
+def _digit_sum(n: float) -> float:
+    """Return the sum of the decimal digits of a non-negative number."""
+    if n < 0:
+        raise MathDomainError(f"Digit sum is undefined for {n}")
+    text = to_decimal_string(n)
+    if "e" in text:
+        raise MathDomainError(f"Digit sum is undefined for {text}")
+    return float(sum(int(char) for char in text if char != "."))
+
+
 OPERATORS = {
     "+": Operator(1, Fixity.BINARY, lambda a, b: a + b),
     "-": Operator(1, Fixity.BINARY, lambda a, b: a - b),
@@ -59,6 +71,7 @@ OPERATORS = {
     "@": Operator(5, Fixity.BINARY, lambda a, b: (a + b) / 2),
     "~": Operator(6, Fixity.PREFIX, lambda a: -a, can_follow_prefix=False),
     "!": Operator(6, Fixity.POSTFIX, _factorial),
+    "#": Operator(6, Fixity.POSTFIX, _digit_sum),
     # Internal keys produced by the tokenizer; never typed by the user.
     "u-": Operator(1, Fixity.PREFIX, lambda a: -a),
     "s-": Operator(7, Fixity.PREFIX, lambda a: -a),
