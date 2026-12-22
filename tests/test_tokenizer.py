@@ -99,6 +99,7 @@ def _operator_keys(expression):
     ("~-3", ["~", "s-"]),
     ("3!-1", ["!", "-"]),
     ("~(3+4)", ["~", "+"]),
+    ("123#-1", ["#", "-"]),
 ])
 def test_minus_classification(expression, expected):
     assert _operator_keys(expression) == expected

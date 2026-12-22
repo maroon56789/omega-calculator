@@ -1,10 +1,9 @@
-"""Unit tests for the binary operators in the operator registry."""
+"""Unit tests for the operator registry."""
 
 import pytest
 
 from calculator.exceptions import CalculationOverflowError, MathDomainError
-
-from calculator.operators import OPERATORS
+from calculator.operators import OPERATORS, Fixity
 
 
 @pytest.mark.parametrize("symbol, a, b, expected", [
@@ -76,3 +75,32 @@ def test_factorial_overflow():
 
 def test_tilde_negates():
     assert OPERATORS["~"].function(3) == -3
+
+
+@pytest.mark.parametrize("n, expected", [
+    (123, 6),
+    (0, 0),
+    (12.5, 8),
+    (999999999999, 108),
+    (0.1 + 0.2, 3),
+])
+def test_digit_sum(n, expected):
+    assert OPERATORS["#"].function(n) == expected
+
+
+@pytest.mark.parametrize("n", [-123, 1e20, 0.00001])
+def test_digit_sum_domain_error(n):
+    with pytest.raises(MathDomainError):
+        OPERATORS["#"].function(n)
+
+
+@pytest.mark.parametrize("key, precedence, fixity", [
+    ("~", 6, Fixity.PREFIX),
+    ("!", 6, Fixity.POSTFIX),
+    ("#", 6, Fixity.POSTFIX),
+    ("u-", 1, Fixity.PREFIX),
+    ("s-", 7, Fixity.PREFIX),
+])
+def test_unary_operator_definitions(key, precedence, fixity):
+    assert OPERATORS[key].precedence == precedence
+    assert OPERATORS[key].fixity is fixity
