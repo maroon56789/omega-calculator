@@ -6,17 +6,10 @@ from calculator.exceptions import (
     CalculatorError,
     CalculatorSyntaxError,
 )
+from calculator.formatting import to_decimal_string
 
 _PROMPT = "> "
 _EXIT_COMMANDS = {"exit", "quit"}
-_PRECISION = ".12g"
-
-
-def _format(result: float) -> str:
-    """Format a result, hiding tiny floating-point rounding errors."""
-    if result == 0:
-        return "0"
-    return format(result, _PRECISION)
 
 
 def main() -> None:
@@ -31,7 +24,7 @@ def main() -> None:
         if expression.strip().lower() in _EXIT_COMMANDS:
             break
         try:
-            print(_format(evaluate(expression)))
+            print(to_decimal_string(evaluate(expression)))
         except CalculatorSyntaxError as error:
             print(f"Syntax error: {error}")
         except CalculationError as error:
